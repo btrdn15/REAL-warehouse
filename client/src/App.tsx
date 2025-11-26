@@ -7,10 +7,11 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery } from "@tanstack/react-query";
-import { Package, ShoppingCart, LogOut } from "lucide-react";
+import { Package, ShoppingCart, LogOut, History } from "lucide-react";
 import Login from "@/pages/login";
 import Main from "@/pages/main";
 import Warehouse from "@/pages/warehouse";
+import HistoryPage from "@/pages/history";
 import NotFound from "@/pages/not-found";
 
 function AuthenticatedLayout() {
@@ -62,6 +63,14 @@ function AuthenticatedLayout() {
                 <Package className="h-4 w-4 mr-2" />
                 Агуулах
               </Button>
+              <Button
+                variant={location === "/history" ? "secondary" : "ghost"}
+                onClick={() => setLocation("/history")}
+                data-testid="link-history"
+              >
+                <History className="h-4 w-4 mr-2" />
+                Түүх
+              </Button>
             </nav>
           </div>
           <div className="flex items-center gap-4">
@@ -79,11 +88,11 @@ function AuthenticatedLayout() {
           </div>
         </div>
         <nav className="md:hidden border-t">
-          <div className="container mx-auto px-4 py-2 flex gap-2">
+          <div className="container mx-auto px-4 py-2 flex gap-2 overflow-x-auto">
             <Button
               variant={location === "/" ? "secondary" : "ghost"}
               onClick={() => setLocation("/")}
-              className="flex-1"
+              className="flex-1 min-w-max"
               data-testid="link-main-mobile"
             >
               <ShoppingCart className="h-4 w-4 mr-2" />
@@ -92,11 +101,20 @@ function AuthenticatedLayout() {
             <Button
               variant={location === "/warehouse" ? "secondary" : "ghost"}
               onClick={() => setLocation("/warehouse")}
-              className="flex-1"
+              className="flex-1 min-w-max"
               data-testid="link-warehouse-mobile"
             >
               <Package className="h-4 w-4 mr-2" />
               Агуулах
+            </Button>
+            <Button
+              variant={location === "/history" ? "secondary" : "ghost"}
+              onClick={() => setLocation("/history")}
+              className="flex-1 min-w-max"
+              data-testid="link-history-mobile"
+            >
+              <History className="h-4 w-4 mr-2" />
+              Түүх
             </Button>
           </div>
         </nav>
@@ -106,6 +124,7 @@ function AuthenticatedLayout() {
         <Switch>
           <Route path="/" component={Main} />
           <Route path="/warehouse" component={Warehouse} />
+          <Route path="/history" component={HistoryPage} />
           <Route component={NotFound} />
         </Switch>
       </main>

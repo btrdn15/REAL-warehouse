@@ -24,6 +24,7 @@ export interface IStorage {
   updateProduct(id: string, updates: UpdateProduct): Promise<Product | undefined>;
   
   createSale(sale: InsertSale): Promise<Sale>;
+  getAllSales(): Promise<Sale[]>;
   updateProductQuantity(id: string, quantity: number): Promise<void>;
 }
 
@@ -81,6 +82,10 @@ export class DatabaseStorage implements IStorage {
       .values(insertSale)
       .returning();
     return sale;
+  }
+
+  async getAllSales(): Promise<Sale[]> {
+    return await db.select().from(sales).orderBy(desc(sales.createdAt));
   }
 
   async updateProductQuantity(id: string, quantity: number): Promise<void> {

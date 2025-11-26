@@ -220,6 +220,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/sales", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const sales = await storage.getAllSales();
+      res.json(sales);
+    } catch (error) {
+      console.error("Get sales error:", error);
+      res.status(500).json({ message: "Борлуулалтын түүх татахад алдаа гарлаа" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
