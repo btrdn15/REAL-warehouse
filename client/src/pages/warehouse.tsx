@@ -16,7 +16,7 @@ export default function Warehouse() {
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [formData, setFormData] = useState({
     name: "",
-    initialQuantity: 0,
+    quantity: 0,
   });
 
   const { data: products, isLoading } = useQuery<Product[]>({
@@ -24,13 +24,13 @@ export default function Warehouse() {
   });
 
   const addProductMutation = useMutation({
-    mutationFn: async (data: { name: string; initialQuantity: number }) => {
-      return apiRequest("POST", "/api/products", data);
+    mutationFn: async (data: { name: string; quantity: number }) => {
+      return apiRequest("POST", "/api/products", { name: data.name, initialQuantity: data.quantity });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/products"] });
       setIsAddDialogOpen(false);
-      setFormData({ name: "", initialQuantity: 0 });
+      setFormData({ name: "", quantity: 0 });
       toast({
         title: "Амжилттай",
         description: "Бараа амжилттай нэмэгдлээ",
@@ -68,7 +68,7 @@ export default function Warehouse() {
 
   const handleAddProduct = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name || formData.initialQuantity <= 0) {
+    if (!formData.name || formData.quantity <= 0) {
       toast({
         variant: "destructive",
         title: "Анхааруулга",
@@ -76,17 +76,13 @@ export default function Warehouse() {
       });
       return;
     }
-    addProductMutation.mutate(formData);
+    addProductMutation.mutate({ name: formData.name, quantity: formData.quantity });
   };
 
-  const handleUpdateProduct = (product: Product, field: "name" | "initialQuantity" | "currentQuantity", value: string | number) => {
+  const handleUpdateProduct = (product: Product, field: "name" | "currentQuantity", value: string | number) => {
     const updateData: any = {};
     if (field === "name") {
       updateData.name = value as string;
-    } else if (field === "initialQuantity") {
-      const numValue = typeof value === "string" ? parseInt(value, 10) : value;
-      if (isNaN(numValue) || numValue < 0) return;
-      updateData.initialQuantity = numValue;
     } else if (field === "currentQuantity") {
       const numValue = typeof value === "string" ? parseInt(value, 10) : value;
       if (isNaN(numValue) || numValue < 0) return;
@@ -139,13 +135,13 @@ export default function Warehouse() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="quantity">Анхны тоо ширхэг</Label>
+                <Label htmlFor="quantity">Тоо ширхэг</Label>
                 <Input
                   id="quantity"
                   type="number"
                   placeholder="Тоо ширхэг оруулна уу"
-                  value={formData.initialQuantity || ""}
-                  onChange={(e) => setFormData({ ...formData, initialQuantity: parseInt(e.target.value, 10) || 0 })}
+                  value={formData.quantity || ""}
+                  onChange={(e) => setFormData({ ...formData, quantity: parseInt(e.target.value, 10) || 0 })}
                   min="1"
                   required
                   data-testid="input-product-quantity"
@@ -241,11 +237,7 @@ export default function Warehouse() {
                     )}
                     <div className="flex gap-4 text-sm">
                       <div>
-                        <span className="text-muted-foreground">Анхны тоо: </span>
-                        <span className="font-medium" data-testid={`text-initial-${product.id}`}>{product.initialQuantity}</span>
-                      </div>
-                      <div>
-                        <span className="text-muted-foreground">Одоогийн тоо: </span>
+                        <span className="text-muted-foreground">Үлдэгдэл: </span>
                         <span className="font-semibold text-primary" data-testid={`text-current-${product.id}`}>{product.currentQuantity}</span>
                       </div>
                     </div>

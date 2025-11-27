@@ -150,14 +150,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/products", requireAuth, async (req: Request, res: Response) => {
     try {
-      const validatedData = insertProductSchema.parse(req.body);
+      const { name, initialQuantity } = req.body;
       
-      const existingProduct = await storage.getProductByName(validatedData.name);
+      if (!name || !initialQuantity || initialQuantity <= 0) {
+        return res.status(400).json({ message: "Буруу өгөгдөл" });
+      }
+
+      const validatedData = insertProductSchema.parse({ name, initialQuantity });
+      
+      const existingProduct = await storage.getProductByName(name);
       
       if (existingProduct) {
         const updatedProduct = await storage.updateProduct(existingProduct.id, {
-          initialQuantity: existingProduct.initialQuantity + validatedData.initialQuantity,
-          currentQuantity: existingProduct.currentQuantity + validatedData.initialQuantity,
+          initialQuantity: existingProduct.initialQuantity + initialQuantity,
+          currentQuantity: existingProduct.currentQuantity + initialQuantity,
         });
         return res.json(updatedProduct);
       }
