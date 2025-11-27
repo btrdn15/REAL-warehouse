@@ -154,7 +154,7 @@ export default function History() {
           </div>
 
           <div className="bg-muted/50 p-4 rounded-lg">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
               <div>
                 <p className="text-sm text-muted-foreground">Нийт борлуулалт</p>
                 <p className="text-2xl font-bold">{sales.length}</p>
@@ -169,12 +169,6 @@ export default function History() {
                 <p className="text-sm text-muted-foreground">Нийт тоо</p>
                 <p className="text-2xl font-bold">
                   {sales.reduce((sum, sale) => sum + sale.quantity, 0)}
-                </p>
-              </div>
-              <div>
-                <p className="text-sm text-muted-foreground">Дундаж үнэ</p>
-                <p className="text-2xl font-bold">
-                  {Math.round(sales.reduce((sum, sale) => sum + sale.total, 0) / sales.length).toLocaleString()}₮
                 </p>
               </div>
             </div>
