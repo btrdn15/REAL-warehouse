@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Pencil, Package, Minus } from "lucide-react";
+import { Plus, Pencil, Package } from "lucide-react";
 import type { Product } from "@shared/schema";
 
 export default function Warehouse() {
@@ -235,31 +235,22 @@ export default function Warehouse() {
                         </Button>
                       </div>
                     )}
-                    <div className="flex gap-4 items-center text-sm">
-                      <div className="flex items-center gap-2">
-                        <span className="text-muted-foreground">Үлдэгдэл: </span>
-                        <span className="font-semibold text-primary" data-testid={`text-current-${product.id}`}>{product.currentQuantity}</span>
-                      </div>
-                      <div className="flex gap-2">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => handleUpdateProduct(product, "currentQuantity", Math.max(0, product.currentQuantity - 1))}
-                          className="h-7 w-7"
-                          data-testid={`button-decrease-${product.id}`}
-                        >
-                          <Minus className="h-3 w-3" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => handleUpdateProduct(product, "currentQuantity", product.currentQuantity + 1)}
-                          className="h-7 w-7"
-                          data-testid={`button-increase-${product.id}`}
-                        >
-                          <Plus className="h-3 w-3" />
-                        </Button>
-                      </div>
+                    <div className="flex gap-3 items-center text-sm">
+                      <span className="text-muted-foreground">Үлдэгдэл: </span>
+                      <Input
+                        type="number"
+                        value={product.currentQuantity}
+                        onChange={(e) => {
+                          const value = e.target.value;
+                          const numValue = value === "" ? 0 : parseInt(value, 10);
+                          if (!isNaN(numValue) && numValue >= 0) {
+                            handleUpdateProduct(product, "currentQuantity", numValue);
+                          }
+                        }}
+                        min="0"
+                        className="w-20 h-9"
+                        data-testid={`input-quantity-${product.id}`}
+                      />
                     </div>
                   </div>
                 </div>
