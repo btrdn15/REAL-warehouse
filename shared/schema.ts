@@ -18,6 +18,7 @@ export type User = typeof users.$inferSelect;
 
 export const products = pgTable("products", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
   name: text("name").notNull(),
   initialQuantity: integer("initial_quantity").notNull(),
   currentQuantity: integer("current_quantity").notNull(),
@@ -26,6 +27,7 @@ export const products = pgTable("products", {
 
 export const insertProductSchema = createInsertSchema(products).omit({
   id: true,
+  userId: true,
   createdAt: true,
   currentQuantity: true,
 });
@@ -41,6 +43,7 @@ export type Product = typeof products.$inferSelect;
 
 export const sales = pgTable("sales", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
   productId: varchar("product_id").notNull().references(() => products.id),
   productName: text("product_name").notNull(),
   quantity: integer("quantity").notNull(),
@@ -51,6 +54,7 @@ export const sales = pgTable("sales", {
 
 export const insertSaleSchema = createInsertSchema(sales).omit({
   id: true,
+  userId: true,
   createdAt: true,
 });
 

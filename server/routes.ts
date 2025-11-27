@@ -92,7 +92,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/products", requireAuth, async (req: Request, res: Response) => {
     try {
-      const products = await storage.getAllProducts();
+      const products = await storage.getAllProducts(req.session.userId);
       res.json(products);
     } catch (error) {
       console.error("Get products error:", error);
@@ -116,6 +116,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/products", requireAuth, async (req: Request, res: Response) => {
     try {
       const { name, initialQuantity } = req.body;
+      const userId = req.session.userId;
       
       if (!name || !initialQuantity || initialQuantity <= 0) {
         return res.status(400).json({ message: "Буруу өгөгдөл" });
@@ -123,7 +124,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const validatedData = insertProductSchema.parse({ name, initialQuantity });
       
-      const existingProduct = await storage.getProductByName(name);
+      const existingProduct = await storage.getProductByName(name, userId);
       
       if (existingProduct) {
         const updatedProduct = await storage.updateProduct(existingProduct.id, {
@@ -133,7 +134,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.json(updatedProduct);
       }
       
-      const product = await storage.createProduct(validatedData);
+      const product = await storage.createProduct(validatedData, userId);
       res.status(201).json(product);
     } catch (error: any) {
       console.error("Create product error:", error);
@@ -164,13 +165,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/sales/complete", requireAuth, async (req: Request, res: Response) => {
     try {
       const { productId, price, quantity } = req.body;
+      const userId = req.session.userId;
 
       if (!productId || !price || !quantity) {
         return res.status(400).json({ message: "Бүх талбарыг бөглөнө үү" });
       }
 
       const product = await storage.getProduct(productId);
-      if (!product) {
+      if (!product || product.userId !== userId) {
         return res.status(404).json({ message: "Бараа олдсонгүй" });
       }
 
@@ -187,7 +189,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         total,
       });
 
-      const sale = await storage.createSale(saleData);
+      const sale = await storage.createSale(saleData, userId);
       
       const newQuantity = product.currentQuantity - quantity;
       await storage.updateProductQuantity(productId, newQuantity);
@@ -204,7 +206,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/sales", requireAuth, async (req: Request, res: Response) => {
     try {
-      const sales = await storage.getAllSales();
+      const sales = await storage.getAllSales(req.session.userId);
       res.json(sales);
     } catch (error) {
       console.error("Get sales error:", error);

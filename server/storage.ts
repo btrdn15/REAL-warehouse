@@ -11,21 +11,21 @@ import {
   type InsertSale
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, and } from "drizzle-orm";
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   
-  getAllProducts(): Promise<Product[]>;
+  getAllProducts(userId: string): Promise<Product[]>;
   getProduct(id: string): Promise<Product | undefined>;
-  getProductByName(name: string): Promise<Product | undefined>;
-  createProduct(product: InsertProduct): Promise<Product>;
+  getProductByName(name: string, userId: string): Promise<Product | undefined>;
+  createProduct(product: InsertProduct, userId: string): Promise<Product>;
   updateProduct(id: string, updates: UpdateProduct): Promise<Product | undefined>;
   
-  createSale(sale: InsertSale): Promise<Sale>;
-  getAllSales(): Promise<Sale[]>;
+  createSale(sale: InsertSale, userId: string): Promise<Sale>;
+  getAllSales(userId: string): Promise<Sale[]>;
   updateProductQuantity(id: string, quantity: number): Promise<void>;
 }
 
@@ -48,8 +48,8 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
-  async getAllProducts(): Promise<Product[]> {
-    return await db.select().from(products).orderBy(products.createdAt);
+  async getAllProducts(userId: string): Promise<Product[]> {
+    return await db.select().from(products).where(eq(products.userId, userId)).orderBy(products.createdAt);
   }
 
   async getProduct(id: string): Promise<Product | undefined> {
@@ -57,16 +57,17 @@ export class DatabaseStorage implements IStorage {
     return product || undefined;
   }
 
-  async getProductByName(name: string): Promise<Product | undefined> {
-    const [product] = await db.select().from(products).where(eq(products.name, name));
+  async getProductByName(name: string, userId: string): Promise<Product | undefined> {
+    const [product] = await db.select().from(products).where(and(eq(products.name, name), eq(products.userId, userId)));
     return product || undefined;
   }
 
-  async createProduct(insertProduct: InsertProduct): Promise<Product> {
+  async createProduct(insertProduct: InsertProduct, userId: string): Promise<Product> {
     const [product] = await db
       .insert(products)
       .values({
         ...insertProduct,
+        userId,
         currentQuantity: insertProduct.initialQuantity,
       })
       .returning();
@@ -82,16 +83,19 @@ export class DatabaseStorage implements IStorage {
     return product || undefined;
   }
 
-  async createSale(insertSale: InsertSale): Promise<Sale> {
+  async createSale(insertSale: InsertSale, userId: string): Promise<Sale> {
     const [sale] = await db
       .insert(sales)
-      .values(insertSale)
+      .values({
+        ...insertSale,
+        userId,
+      })
       .returning();
     return sale;
   }
 
-  async getAllSales(): Promise<Sale[]> {
-    return await db.select().from(sales).orderBy(desc(sales.createdAt));
+  async getAllSales(userId: string): Promise<Sale[]> {
+    return await db.select().from(sales).where(eq(sales.userId, userId)).orderBy(desc(sales.createdAt));
   }
 
   async updateProductQuantity(id: string, quantity: number): Promise<void> {
