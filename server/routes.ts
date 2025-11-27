@@ -151,6 +151,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/products", requireAuth, async (req: Request, res: Response) => {
     try {
       const validatedData = insertProductSchema.parse(req.body);
+      
+      const existingProduct = await storage.getProductByName(validatedData.name);
+      
+      if (existingProduct) {
+        const updatedProduct = await storage.updateProduct(existingProduct.id, {
+          initialQuantity: existingProduct.initialQuantity + validatedData.initialQuantity,
+          currentQuantity: existingProduct.currentQuantity + validatedData.initialQuantity,
+        });
+        return res.json(updatedProduct);
+      }
+      
       const product = await storage.createProduct(validatedData);
       res.status(201).json(product);
     } catch (error: any) {
