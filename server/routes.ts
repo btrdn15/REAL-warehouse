@@ -42,41 +42,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     next();
   };
 
-  app.post("/api/auth/signup", async (req: Request, res: Response) => {
-    try {
-      const { username, password } = req.body;
-
-      if (!username || !password) {
-        return res.status(400).json({ message: "Хэрэглэгчийн нэр болон нууц үг шаардлагатай" });
-      }
-
-      if (username.length < 3) {
-        return res.status(400).json({ message: "Хэрэглэгчийн нэр дор хаяж 3 тэмдэгт байх ёстой" });
-      }
-
-      if (password.length < 6) {
-        return res.status(400).json({ message: "Нууц үг дор хаяж 6 тэмдэгт байх ёстой" });
-      }
-
-      const existingUser = await storage.getUserByUsername(username);
-      if (existingUser) {
-        return res.status(400).json({ message: "Энэ хэрэглэгчийн нэр аль хэдийн ашиглагдсан" });
-      }
-
-      const hashedPassword = await bcrypt.hash(password, 10);
-      const user = await storage.createUser({
-        username,
-        password: hashedPassword,
-      });
-
-      req.session.userId = user.id;
-      res.status(201).json({ id: user.id, username: user.username });
-    } catch (error) {
-      console.error("Signup error:", error);
-      res.status(500).json({ message: "Бүртгүүлэхэд алдаа гарлаа" });
-    }
-  });
-
   app.post("/api/auth/login", async (req: Request, res: Response) => {
     try {
       const { username, password } = req.body;
